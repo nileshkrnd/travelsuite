@@ -136,7 +136,7 @@ function useCodeSchema<T extends GlobalCodeLookup>(
 
 function readEnumValue(row: GlobalCodeLookup, key: string | undefined): string {
   if (!key) return "";
-  return String((row as Record<string, unknown>)[key] ?? "");
+  return String((row as unknown as Record<string, unknown>)[key] ?? "");
 }
 
 function enumLabel(enumField: GlobalCodeEnumField | undefined, value: string) {
@@ -502,14 +502,15 @@ function MasterPanel<T extends GlobalCodeLookup>({
 }) {
   const isReadOnly = mode === "view";
   const schema = useCodeSchema(rows, config.entityLabel, config.nameMax ?? 100, row?.key, config.enumField);
-  type FormValues = z.infer<typeof schema>;
+  type FormInput = z.input<typeof schema>;
+  type FormValues = z.output<typeof schema>;
 
   const {
     register,
     control,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<FormValues>({
+  } = useForm<FormInput, unknown, FormValues>({
     resolver: zodResolver(schema),
     values: {
       code: row?.code ?? "",

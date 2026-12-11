@@ -253,7 +253,6 @@ function CustomerList({ roleDef }: { roleDef: RoleDef }) {
                       <div className="flex items-center justify-end gap-0.5">
                         <Tooltip>
                           <TooltipTrigger
-                            nativeButton={false}
                             render={
                               <Link
                                 href={rowPaths.view}
@@ -268,7 +267,6 @@ function CustomerList({ roleDef }: { roleDef: RoleDef }) {
                         </Tooltip>
                         <Tooltip>
                           <TooltipTrigger
-                            nativeButton={false}
                             render={
                               <Link
                                 href={rowPaths.details}
@@ -285,7 +283,6 @@ function CustomerList({ roleDef }: { roleDef: RoleDef }) {
                           <>
                             <Tooltip>
                               <TooltipTrigger
-                                nativeButton={false}
                                 render={
                                   <Link
                                     href={rowPaths.edit}

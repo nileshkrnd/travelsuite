@@ -102,8 +102,9 @@ const schema = z.object({
   rows: z.array(rowSchema).min(1, "Add at least one unit"),
 });
 
-type RowValues = z.infer<typeof rowSchema>;
-type FormValues = z.infer<typeof schema>;
+type RowValues = z.output<typeof rowSchema>;
+type FormInput = z.input<typeof schema>;
+type FormValues = z.output<typeof schema>;
 
 type BlankDefaults = {
   floorId: number;
@@ -112,7 +113,7 @@ type BlankDefaults = {
   unitTypeId?: number;
   unitCategoryId?: number | null;
   unitStatusId?: number;
-  area?: number | "";
+  area?: unknown;
   areaUnitId?: number;
   furnishedStatusId?: number | null;
   viewTypeId?: number | null;
@@ -121,7 +122,10 @@ type BlankDefaults = {
   isActive?: boolean;
 };
 
-function nextNumericHint(rows: RowValues[]): { unitCode: string; unitNumber: string } {
+function nextNumericHint(rows: { unitNumber?: string | null; unitCode?: string | null }[]): {
+  unitCode: string;
+  unitNumber: string;
+} {
   const nums = (rows ?? [])
     .flatMap((r) => [Number.parseInt(String(r.unitNumber ?? ""), 10), Number.parseInt(String(r.unitCode ?? ""), 10)])
     .filter((n) => Number.isFinite(n) && n > 0);
@@ -200,7 +204,7 @@ function UnitSheet({ roleDef }: { roleDef: RoleDef }) {
   const { role } = useParams<{ role: string }>();
   const user = useSessionStore((s) => s.user);
   const users = useUsersStore((s) => s.users);
-  const activeTenantId = useTenantStore((s) => s.activeTenantId);
+  const activeTenantId = useTenantStore((s) => s.tenantId);
   const activeTenant = useTenantStore((s) => s.tenant);
   const isSuperAdmin = roleDef.id === SUPER_ADMIN_ROLE_ID;
   const platformMode = isSuperAdmin && isPlatformMode(activeTenantId);
@@ -245,7 +249,7 @@ function UnitSheet({ roleDef }: { roleDef: RoleDef }) {
     reset,
     watch,
     formState: { errors, isDirty },
-  } = useForm<FormValues>({
+  } = useForm<FormInput, unknown, FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { rows: [emptySheet()] },
   });

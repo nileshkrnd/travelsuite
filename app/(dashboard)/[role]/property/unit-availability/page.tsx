@@ -149,7 +149,7 @@ function UnitAvailabilityBoard({ roleDef }: { roleDef: RoleDef }) {
   const { role } = useParams<{ role: string }>();
   const user = useSessionStore((s) => s.user);
   const users = useUsersStore((s) => s.users);
-  const activeTenantId = useTenantStore((s) => s.activeTenantId);
+  const activeTenantId = useTenantStore((s) => s.tenantId);
   const activeTenant = useTenantStore((s) => s.tenant);
   const isSuperAdmin = roleDef.id === SUPER_ADMIN_ROLE_ID;
   const platformMode = isSuperAdmin && isPlatformMode(activeTenantId);

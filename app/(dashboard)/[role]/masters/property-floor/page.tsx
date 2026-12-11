@@ -63,8 +63,9 @@ const schema = z.object({
   rows: z.array(rowSchema).min(1, "Add at least one floor"),
 });
 
-type RowValues = z.infer<typeof rowSchema>;
-type FormValues = z.infer<typeof schema>;
+type RowValues = z.output<typeof rowSchema>;
+type FormInput = z.input<typeof schema>;
+type FormValues = z.output<typeof schema>;
 
 function ordinalName(n: number): string {
   if (n === 0) return "Ground Floor";
@@ -110,7 +111,7 @@ function rowFromFloor(floor: PropertyFloor): RowValues {
 function FloorSheet({ roleDef }: { roleDef: RoleDef }) {
   const user = useSessionStore((s) => s.user);
   const users = useUsersStore((s) => s.users);
-  const activeTenantId = useTenantStore((s) => s.activeTenantId);
+  const activeTenantId = useTenantStore((s) => s.tenantId);
   const activeTenant = useTenantStore((s) => s.tenant);
   const isSuperAdmin = roleDef.id === SUPER_ADMIN_ROLE_ID;
   const platformMode = isSuperAdmin && isPlatformMode(activeTenantId);
@@ -139,7 +140,7 @@ function FloorSheet({ roleDef }: { roleDef: RoleDef }) {
     reset,
     watch,
     formState: { errors, isDirty },
-  } = useForm<FormValues>({
+  } = useForm<FormInput, unknown, FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { rows: [blankRow(0, 0, [])] },
   });
